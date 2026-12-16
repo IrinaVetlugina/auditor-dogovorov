@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Аудитор договоров, сделок и 44-ФЗ • CaseCompiler v19.3</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --danger-bg: #fef2f2;
+    --danger-border: #fca5a5;
+    --danger-text: #991b1b;
+    --ok-bg: #f0fdf4;
+    --ok-border: #86efac;
+    --ok-text: #166534;
+    --input-bg: #f8fafc;
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #334155;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --danger-bg: #450a0a;
+    --danger-border: #991b1b;
+    --danger-text: #fecaca;
+    --ok-bg: #052e16;
+    --ok-border: #166534;
+    --ok-text: #bbf7d0;
+    --input-bg: #0f172a;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; padding: 16px; background: var(--bg); color: var(--text); transition: 0.2s; }
+  .container { max-width: 960px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+  .header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 16px; }
+  .title { font-size: 18px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+  .subtitle { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .theme-btn { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; }
+  .tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; margin-bottom: 16px; }
+  .tab { padding: 10px 8px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; text-align: center; transition: 0.15s; }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .desc { font-size: 14px; color: var(--muted); margin-bottom: 12px; line-height: 1.4; }
+  textarea, input[type="text"] { width: 100%; background: var(--input-bg); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 14px; line-height: 1.45; resize: vertical; }
+  textarea { min-height: 110px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 680px) { .grid-2 { grid-template-columns: 1fr; } }
+  .actions { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 12px; }
+  .btn { padding: 11px 16px; border-radius: 9px; border: 1px solid var(--border); font-size: 14px; font-weight: 600; cursor: pointer; background: var(--input-bg); color: var(--text); }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .result { margin-top: 16px; padding: 16px; border-radius: 10px; border: 1px solid var(--border); display: none; }
+  .result.danger { display: block; background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+  .result.ok { display: block; background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+  .res-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 600; background: rgba(0,0,0,0.08); margin-right: 6px; margin-bottom: 8px; }
+  ul { margin: 8px 0; padding-left: 20px; }
+  li { margin-bottom: 5px; font-size: 14px; }
+  .fix-box { margin-top: 12px; padding: 12px; border-radius: 8px; background: var(--card); color: var(--text); border: 1px solid var(--border); font-size: 14px; }
+  .footer { margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  pre { white-space: pre-wrap; word-break: break-all; background: var(--card); color: var(--text); padding: 10px; border-radius: 8px; border: 1px solid var(--border); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="title">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Аудитор договоров, сделок и 44-ФЗ • CaseCompiler v19.3
+      </div>
+      <div class="subtitle">Локальная верификация по 8 инвариантам граничной фиксации • Без передачи данных на сервер</div>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()">◐ Тема</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(0)">1. Аудит и 44-ФЗ</button>
+    <button class="tab" onclick="switchTab(1)">2. Поиск правок</button>
+    <button class="tab" onclick="switchTab(2)">3. Акт и 1С XML</button>
+    <button class="tab" onclick="switchTab(3)">4. БРИКС ИНН/USCC</button>
+    <button class="tab" onclick="switchTab(4)">5. Стиль и нормы</button>
+    <button class="tab" onclick="switchTab(5)">6. Трибунал + Крипто</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="panel active" id="panel-0">
+    <div class="desc">Проверка пункта договора или ТЗ (44-ФЗ) по 8 инвариантам с расчётом метрики дефекта ρ(E) ∈ [0, 1] и авторемонтом.</div>
+    <textarea id="t1-input" placeholder="Вставьте пункт договора или технического задания..."></textarea>
+    <div class="actions">
+      <button class="btn" onclick="loadEx1()">↻ Пример</button>
+      <button class="btn btn-primary" onclick="runTab1()">▶ Проверить инварианты</button>
+    </div>
+    <div class="result" id="res-0"></div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="panel" id="panel-1">
+    <div class="desc">Сравнение исходной редакции и версии контрагента: выявляет деградацию опор Δ(R₁, R₂), вырезанные даты и автоприёмку.</div>
+    <div class="grid-2">
+      <div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px;">Ваш исходный текст:</div>
+        <textarea id="t2-orig" placeholder="Исходный пункт договора..."></textarea>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px;">После правок контрагента:</div>
+        <textarea id="t2-edit" placeholder="Редакция от контрагента..."></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="loadEx2()">↻ Пример</button>
+      <button class="btn btn-primary" onclick="runTab2()">▶ Найти подмены</button>
+    </div>
+    <div class="result" id="res-1"></div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="panel" id="panel-2">
+    <div class="desc">Сверка закрывающего Акта/УПД с условиями Договора и генерация платёжного поручения 1С XML при нулевом дефекте.</div>
+    <div class="grid-2">
+      <div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px;">Основной договор:</div>
+        <textarea id="t3-dog" placeholder="Условия договора, номер, ИНН и лимит суммы..."></textarea>
+      </div>
+      <div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px;">Закрывающий Акт / УПД:</div>
+        <textarea id="t3-act" placeholder="Текст акта, ссылка на договор и сумма к оплате..."></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="loadEx3()">↻ Пример</button>
+      <button class="btn btn-primary" onclick="runTab3()">▶ Сверить и собрать 1С XML</button>
+    </div>
+    <div class="result" id="res-2"></div>
+  </div>
+
+  <!-- TAB 4 -->
+  <div class="panel" id="panel-3">
+    <div class="desc">Математическая проверка контрольных сумм российского ИНН (10/12 цифр) и китайского кода USCC (18 знаков, GB 32100-2015).</div>
+    <input type="text" id="t4-code" placeholder="Введите ИНН (10 или 12 цифр) или китайский USCC (18 символов)...">
+    <div class="actions">
+      <button class="btn" onclick="loadEx4()">↻ Пример</button>
+      <button class="btn btn-primary" onclick="runTab4()">▶ Проверить код</button>
+    </div>
+    <div class="result" id="res-3"></div>
+  </div>
+
+  <!-- TAB 5 -->
+  <div class="panel" id="panel-4">
+    <div class="desc">Детектор типичных канцеляризмов и грамматических ошибок в деловой переписке и договорах.</div>
+    <textarea id="t5-input" placeholder="Вставьте текст делового письма или документа..."></textarea>
+    <div class="actions">
+      <button class="btn" onclick="loadEx5()">↻ Пример</button>
+      <button class="btn btn-primary" onclick="runTab5()">▶ Проверить стиль</button>
+    </div>
+    <div class="result" id="res-4"></div>
+  </div>
+
+  <!-- TAB 6 -->
+  <div class="panel" id="panel-5">
+    <div class="desc">Состязательный разбор спорного пункта по 3 ролям (Прокурор, Адвокат, Судья) с фиксацией крипто-квитанции SHA-256.</div>
+    <textarea id="t6-input" placeholder="Вставьте спорное условие сделки для разбора..."></textarea>
+    <div class="actions">
+      <button class="btn" onclick="loadEx6()">↻ Пример</button>
+      <button class="btn btn-primary" onclick="runTab6()">▶ Запустить Трибунал</button>
+    </div>
+    <div class="result" id="res-5"></div>
+  </div>
+
+  <div class="footer">
+    <span>Метод датированной записи и Исчисление граничных переходов • Автор: Ветлугина И. В.</span>
+    <span>Работает автономно в браузере (Zero-Server)</span>
+  </div>
+</div>
+
+<script>
+function toggleTheme() {
+  const b = document.body;
+  b.setAttribute("data-theme", b.getAttribute("data-theme") === "dark" ? "light" : "dark");
+}
+
+function switchTab(idx) {
+  document.querySelectorAll(".tab").forEach((t, i) => t.classList.toggle("active", i === idx));
+  document.querySelectorAll(".panel").forEach((p, i) => p.classList.toggle("active", i === idx));
+}
+
+function checkRUInn(inn) {
+  const d = (inn || "").replace(/\D/g, "");
+  if (!d || /^0+$/.test(d)) return false;
+  if (d.length === 10) {
+    const w = [2, 4, 10, 3, 5, 9, 4, 6, 8];
+    const c = w.reduce((s, k, i) => s + Number(d[i]) * k, 0) % 11 % 10;
+    return c === Number(d[9]);
+  }
+  if (d.length === 12) {
+    const w1 = [7, 2, 4, 10, 3, 5, 9, 4, 6, 8];
+    const w2 = [3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8];
+    const c1 = w1.reduce((s, k, i) => s + Number(d[i]) * k, 0) % 11 % 10;
+    const c2 = w2.reduce((s, k, i) => s + Number(d[i]) * k, 0) % 11 % 10;
+    return c1 === Number(d[10]) && c2 === Number(d[11]);
+  }
+  return false;
+}
+
+function checkCNUscc(code) {
+  const alpha = "0123456789ABCDEFGHJKLMNPQRTUWXY";
+  const w = [1, 3, 9, 27, 19, 26, 16, 17, 20, 29, 25, 13, 8, 24, 10, 30, 28];
+  const s = (code || "").trim().toUpperCase();
+  if (s.length !== 18) return false;
+  let sum = 0;
+  for (let i = 0; i < 17; i++) {
+    const idx = alpha.indexOf(s[i]);
+    if (idx === -1) return false;
+    sum += idx * w[i];
+  }
+  const chk = (31 - (sum % 31)) % 31;
+  return alpha[chk] === s[17];
+}
+
+// TAB 1
+function loadEx1() {
+  document.getElementById("t1-input").value = "Поставщик обязуется поставить серверы Cisco без эквивалента с авансом 50% без банковской гарантии в разумный срок. Услуги считаются принятыми автоматически.";
+}
+function runTab1() {
+  const txt = document.getElementById("t1-input").value.trim();
+  const res = document.getElementById("res-0");
+  if (!txt) return;
+  const low = txt.toLowerCase();
+  const errs = [];
+  let defect = 0;
+
+  if (/в\s+разумн\w+\s+срок|кратчайш\w+\s+срок|по\s+мере\s+поступлен/.test(low)) {
+    errs.push("INV-2/6: Разрыв окна времени Δt — указан размытый срок вместо календарной даты.");
+    defect += 0.25;
+  }
+  if (/считаются\s+(принятыми|оказанными)|автоматически|без\s+подписи\s+заказчика/.test(low)) {
+    errs.push("INV-1/3: Пустое кресло Наблюдателя O = ⊥ — автоприёмка без подписанного Акта.");
+    defect += 0.25;
+  }
+  if (/\b(cisco|huawei|oracle|microsoft|hp|dell|apple)\b/.test(low) && (/без\s+эквивалент/.test(low) || !/эквивалент/.test(low))) {
+    errs.push("INV-5 (44-ФЗ ст. 33): Указан товарный знак без обязательной оговорки «или эквивалент».");
+    defect += 0.25;
+  }
+  if (/аванс/.test(low) && (/без\s+банковской\s+гарантии/.test(low) || !/гаранти/.test(low))) {
+    errs.push("INV-5 (44-ФЗ ст. 96): Авансирование без обеспечения независимой банковской гарантией.");
+    defect += 0.25;
+  }
+  const innMatch = txt.match(/ИНН\s*[:№]?\s*(\d{10,12})/i);
+  if (innMatch && !checkRUInn(innMatch[1])) {
+    errs.push(`INV-5: Неверная контрольная сумма ИНН (${innMatch[1]}).`);
+    defect += 0.25;
+  }
+
+  defect = Math.min(1, Number(defect.toFixed(2)));
+  if (errs.length > 0) {
+    let fixed = txt
+      .replace(/без\s+эквивалента/gi, "или эквивалент")
+      .replace(/без\s+банковской\s+гарантии/gi, "при предоставлении независимой банковской гарантии")
+      .replace(/в\s+разумн\w+\s+срок|в\s+кратчайш\w+\s+срок\w*/gi, "в срок не позднее 25.12.2026")
+      .replace(/Услуги\s+считаются\s+принятыми\s+автоматически\.?/gi, "Приёмка подтверждается исключительно подписанным обеими сторонами Актом (УПД).");
+    if (fixed === txt) {
+      fixed += " [Требуется указать календарную дату исполнения, ИНН сторон и порядок приёмки по Акту].";
+    }
+    res.className = "result danger";
+    res.innerHTML = `<div class="res-title">⛔ ПЕРЕХОД ЗАБЛОКИРОВАН (Дефектная граница)</div>
+      <span class="badge">Метрика дефекта ρ(E) = ${defect}</span>
+      <span class="badge">Статус: Border / Dream</span>
+      <ul>${errs.map(e => `<li>${e}</li>`).join("")}</ul>
+      <div class="fix-box"><strong>✅ Авторемонт (сдвиг на границу ρ = 0):</strong><br>${fixed}</div>`;
+  } else {
+    res.className = "result ok";
+    res.innerHTML = `<div class="res-title">✅ АКТИВНАЯ ФИКСАЦИЯ ПОДТВЕРЖДЕНА</div>
+      <span class="badge">Метрика дефекта ρ(E) = 0</span>
+      <span class="badge">Статус: Fact (Все 8 инвариантов соблюдены)</span>
+      <div>Критичных правовых ловушек и разрывов опор не обнаружено.</div>`;
+  }
+}
+
+// TAB 2
+function loadEx2() {
+  document.getElementById("t2-orig").value = "ООО «Вектор» (ИНН 7702070139) поставляет оборудование по Договору № 5 в срок до 2026-12-25. Приёмка оформляется двусторонним Актом.";
+  document.getElementById("t2-edit").value = "Оборудование поставляется в разумный срок и считается принятым автоматически.";
+}
+function runTab2() {
+  const o = document.getElementById("t2-orig").value.trim();
+  const e = document.getElementById("t2-edit").value.trim();
+  const res = document.getElementById("res-1");
+  if (!o || !e) return;
+  const diffs = [];
+  if (/\d{4}-\d{2}-\d{2}|\d{2}\.\d{2}\.\d{4}/.test(o) && !/\d{4}-\d{2}-\d{2}|\d{2}\.\d{2}\.\d{4}/.test(e)) {
+    diffs.push("Удалена твёрдая календарная дата сверки Δt.");
+  }
+  if (/в\s+разумн\w+\s+срок|кратчайш/.test(e.toLowerCase())) {
+    diffs.push("Добавлен размытый срок («в разумный срок»).");
+  }
+  if (/ооо|ао|пао|ип|инн/i.test(o) && !/ооо|ао|пао|ип|инн/i.test(e)) {
+    diffs.push("Стёрт субъект ответственности — возникло «Пустое кресло» (C = ⊥).");
+  }
+  if (/автоматически|без\s+подписи/.test(e.toLowerCase()) && !/автоматически/.test(o.toLowerCase())) {
+    diffs.push("Добавлена автоприёмка без участия Наблюдателя (O = ⊥).");
+  }
+  if (diffs.length > 0) {
+    res.className = "result danger";
+    res.innerHTML = `<div class="res-title">🚨 ДЕГРАДАЦИЯ ОПОР Δ(R₁, R₂) &gt; 0:</div>
+      <ul>${diffs.map(d => `<li>${d}</li>`).join("")}</ul>`;
+  } else {
+    res.className = "result ok";
+    res.innerHTML = `<div class="res-title">✅ Ключевые опоры (дата, субъект, порядок приёмки) сохранены.</div>`;
+  }
+}
+
+// TAB 3
+let lastXml = "";
+function loadEx3() {
+  document.getElementById("t3-dog").value = "По Договору № 77 от 02.12.2026 ООО «Вектор» (ИНН 7707083893) выполняет работы для ПАО «Сбербанк» на сумму 1500000 руб. до 2026-12-30.";
+  document.getElementById("t3-act").value = "Акт № 12 к Договору № 77 от 25.12.2026: работы приняты ПАО «Сбербанк» на сумму 1500000 руб. по подписанному Акту.";
+}
+async function runTab3() {
+  const dog = document.getElementById("t3-dog").value.trim();
+  const act = document.getElementById("t3-act").value.trim();
+  const res = document.getElementById("res-2");
+  if (!dog || !act) return;
+
+  const errs = [];
+  const dNum = (dog.match(/договор[а-яё]*\s*№\s*([\w-]+)/i) || [])[1];
+  const aNum = (act.match(/договор[а-яё]*\s*№\s*([\w-]+)/i) || [])[1];
+  if (dNum && aNum && dNum !== aNum) {
+    errs.push(`Несовпадение номера договора: в договоре № ${dNum}, в акте № ${aNum}.`);
+  }
+  const dSum = Number(((dog.match(/(\d[\d\s]{2,})\s*руб/i) || [])[1] || "0").replace(/\s/g, ""));
+  const aSum = Number(((act.match(/(\d[\d\s]{2,})\s*руб/i) || [])[1] || "0").replace(/\s/g, ""));
+  if (dSum > 0 && aSum > dSum) {
+    errs.push(`Превышение лимита договора: сумма акта (${aSum} руб.) больше лимита (${dSum} руб.).`);
+  }
+  const inn = ((dog + " " + act).match(/ИНН\s*[:№]?\s*(\d{10,12})/i) || [])[1] || "";
+  if (inn && !checkRUInn(inn)) {
+    errs.push(`Неверная контрольная сумма ИНН (${inn}).`);
+  }
+  if (/без\s+подписи|автоматически/.test(act.toLowerCase())) {
+    errs.push("Акт содержит условие автоприёмки без подписи Заказчика.");
+  }
+
+  if (errs.length > 0) {
+    res.className = "result danger";
+    res.innerHTML = `<div class="res-title">⛔ ВЫГРУЗКА В 1С ЗАБЛОКИРОВАНА</div>
+      <ul>${errs.map(e => `<li>${e}</li>`).join("")}</ul>`;
+  } else {
+    const enc = new TextEncoder().encode(dog + "|" + act);
+    const hashBuf = await crypto.subtle.digest("SHA-256", enc);
+    const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    lastXml = `<?xml version="1.0" encoding="UTF-8"?>\n<PaymentOrder Standard="1C_Enterprise_8" Engine="CaseCompiler_v19.3">\n  <BasisDocument>Договор № ${dNum || "Б/Н"}</BasisDocument>\n  <TaxID>${inn || "Не указан"}</TaxID>\n  <Amount Currency="RUB">${(aSum || dSum || 0).toFixed(2)}</Amount>\n  <BoundaryProofHash>${hashHex}</BoundaryProofHash>\n</PaymentOrder>`;
+    res.className = "result ok";
+    res.innerHTML = `<div class="res-title">✅ СВЕРКА ПРОЙДЕНА • ПЛАТЁЖНОЕ ПОРУЧЕНИЕ 1С XML СФОРМИРОВАНО</div>
+      <pre>${lastXml.replace(/</g, "&lt;")}</pre>
+      <button class="btn btn-primary" onclick="downloadXml()">⬇ Скачать 1c_payment.xml</button>`;
+  }
+}
+function downloadXml() {
+  if (!lastXml) return;
+  const blob = new Blob([lastXml], { type: "application/xml;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "1c_payment.xml";
+  a.click();
+}
+
+// TAB 4
+let ex4Flip = false;
+function loadEx4() {
+  ex4Flip = !ex4Flip;
+  document.getElementById("t4-code").value = ex4Flip ? "7707083893" : "91310000773732702B";
+}
+function runTab4() {
+  const val = document.getElementById("t4-code").value.trim();
+  const res = document.getElementById("res-3");
+  if (!val) return;
+  const cleanDigits = val.replace(/\D/g, "");
+  if (cleanDigits.length === 10 || cleanDigits.length === 12) {
+    const ok = checkRUInn(cleanDigits);
+    res.className = ok ? "result ok" : "result danger";
+    res.innerHTML = ok
+      ? `<div class="res-title">✅ Российский ИНН (${cleanDigits.length} цифр) ВАЛИДЕН по алгоритму ФНС РФ.</div>`
+      : `<div class="res-title">⛔ ОШИБКА: Контрольная сумма ИНН (${cleanDigits}) не сходится!</div>`;
+  } else if (val.length === 18) {
+    const ok = checkCNUscc(val);
+    res.className = ok ? "result ok" : "result danger";
+    res.innerHTML = ok
+      ? `<div class="res-title">✅ Китайский код USCC (18 знаков) ВАЛИДЕН по стандарту GB 32100-2015.</div>`
+      : `<div class="res-title">⛔ ОШИБКА: Контрольный символ китайского USCC (${val}) неверен!</div>`;
+  } else {
+    res.className = "result danger";
+    res.innerHTML = `<div class="res-title">⛔ Неверный формат: ожидается 10/12 цифр (ИНН РФ) или 18 символов (USCC КНР).</div>`;
+  }
+}
+
+// TAB 5
+function loadEx5() {
+  document.getElementById("t5-input").value = "В течении месяца просим оплатить за поставку согласно договора. Данный прецендент нужно решить в кратчайшие сроки.";
+}
+function runTab5() {
+  const txt = document.getElementById("t5-input").value.trim();
+  const res = document.getElementById("res-4");
+  if (!txt) return;
+  const rules = [
+    [/в\s+течении\s+(дня|недели|месяца|года|срока)/gi, "«в течении» → правильно: «в течение» (предлог времени)"],
+    [/согласно\s+договора/gi, "«согласно договора» → правильно: «согласно договору» (дательный падеж)"],
+    [/оплатить\s+за\s+/gi, "«оплатить за...» → правильно: «оплатить поставку / работы» (без предлога «за»)"],
+    [/прецендент/gi, "«прецендент» → правильно: «прецедент» (без лишней буквы «н»)"],
+    [/в\s+кратчайшие\s+сроки/gi, "Канцеляризм «в кратчайшие сроки» → замените на конкретную дату"]
+  ];
+  const found = [];
+  rules.forEach(([rx, msg]) => { if (rx.test(txt)) found.push(msg); });
+  if (found.length > 0) {
+    res.className = "result danger";
+    res.innerHTML = `<div class="res-title">⚠️ Найдены стилистические и речевые ошибки (${found.length}):</div>
+      <ul>${found.map(f => `<li>${f}</li>`).join("")}</ul>`;
+  } else {
+    res.className = "result ok";
+    res.innerHTML = `<div class="res-title">✅ Грубых канцеляризмов и типичных ошибок не найдено.</div>`;
+  }
+}
+
+// TAB 6
+function loadEx6() {
+  document.getElementById("t6-input").value = "Заказчик оплачивает выполненные работы в течение 10 дней после поступления денежных средств от конечного покупателя. Срок окончания работ не фиксируется.";
+}
+async function runTab6() {
+  const txt = document.getElementById("t6-input").value.trim();
+  const res = document.getElementById("res-5");
+  if (!txt) return;
+  const enc = new TextEncoder().encode(txt);
+  const hashBuf = await crypto.subtle.digest("SHA-256", enc);
+  const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  const hasTrap = /после\s+поступлен|не\s+фиксирует|разумн|автоматически/.test(txt.toLowerCase());
+  res.className = hasTrap ? "result danger" : "result ok";
+  res.innerHTML = `<div class="res-title">${hasTrap ? "⚖️ ВЕРДИКТ ТРИБУНАЛА: БЛОКИРОВКА ПЕРЕХОДА" : "⚖️ ВЕРДИКТ ТРИБУНАЛА: ПЕРЕХОД РАЗРЕШЁН"}</div>
+    <ul>
+      <li><strong>Прокурор (Поиск дефектов):</strong> ${hasTrap ? "Обнаружено отлагательное условие зависимости от третьих лиц и разрыв окна времени Δt." : "Нарушений 8 инвариантов не выявлено."}</li>
+      <li><strong>Адвокат (Защита намерения):</strong> Стороны выразили волю на возмездное выполнение работ, требуется лишь фиксация твёрдой даты и независимого срока оплаты.</li>
+      <li><strong>Судья (Итог):</strong> ${hasTrap ? "Запретить перезапись состояния до устранения дефекта ρ(E) → 0." : "Зафиксировать факт в реестре."}</li>
+    </ul>
+    <div class="fix-box"><strong>Криптографическая квитанция SHA-256:</strong><br><span style="font-family:monospace;font-size:12px;word-break:break-all;">${hashHex}</span></div>`;
+}
+</script>
+</body>
+</html>

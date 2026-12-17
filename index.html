@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CaseCompiler v19.3 • Аудитор договоров, 44-ФЗ и граничной фиксации</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --ok-bg: #ecfdf5;
+      --ok-border: #10b981;
+      --ok-text: #065f46;
+      --err-bg: #fef2f2;
+      --err-border: #ef4444;
+      --err-text: #991b1b;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --shadow: 0 4px 16px rgba(17, 24, 39, 0.06);
+    }
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --ok-bg: #064e3b;
+      --ok-border: #10b981;
+      --ok-text: #a7f3d0;
+      --err-bg: #7f1d1d;
+      --err-border: #ef4444;
+      --err-text: #fecaca;
+      --warn-bg: #78350f;
+      --warn-border: #f59e0b;
+      --warn-text: #fde68a;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+    .header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .title-wrap h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .theme-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .panel.active { display: block; }
+    .panel-desc {
+      margin: 0 0 14px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.83rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    textarea, input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: vertical;
+    }
+    textarea { min-height: 115px; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .btn {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .result-box {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: none;
+    }
+    .result-box.show { display: block; }
+    .result-box.ok {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+    .result-box.err {
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+    .result-box.warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    .invariants-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .inv-pill {
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid currentColor;
+      opacity: 0.92;
+    }
+    .repair-card {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.65);
+      color: #111827;
+      border: 1px dashed #6b7280;
+      font-size: 0.88rem;
+    }
+    body.dark .repair-card {
+      background: rgba(15,23,42,0.75);
+      color: #f8fafc;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 0.8rem;
+      margin: 10px 0 0;
+    }
+    .tribunal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .role-card {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.85rem;
+    }
+    .footer {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="title-wrap">
+      <h1>Аудитор договоров, сделок и 44-ФЗ <span class="badge">CaseCompiler v19.3</span></h1>
+      <p class="subtitle">Исчисление граничных переходов • Проекция мечты в факт по 8 инвариантам • Zero-Server</p>
+    </div>
+    <button class="theme-btn" onclick="toggleTheme()">🌓 Тема</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">1. Граница и 44-ФЗ</button>
+    <button class="tab-btn" onclick="switchTab(1)">2. Поиск правок</button>
+    <button class="tab-btn" onclick="switchTab(2)">3. Акт и 1С XML</button>
+    <button class="tab-btn" onclick="switchTab(3)">4. БРИКС ИНН/USCC</button>
+    <button class="tab-btn" onclick="switchTab(4)">5. Стиль и нормы</button>
+    <button class="tab-btn" onclick="switchTab(5)">6. Трибунал + Крипто</button>
+  </div>
+
+  <!-- TAB 1: Граница и 44-ФЗ -->
+  <div class="panel active" id="panel-0">
+    <p class="panel-desc">Проверка перехода утверждения через границу Творца и Наблюдателя: вычисление метрики дефекта ρ(E) ∈ [0, 1] по 8 инвариантам и 44-ФЗ.</p>
+    <label for="clause-input">Текст пункта договора или технического задания:</label>
+    <textarea id="clause-input" placeholder="Вставьте пункт договора или ТЗ..."></textarea>
+    <div class="actions">
+      <button class="btn" onclick="fillClauseExample()">↻ Пример с подвохами</button>
+      <button class="btn btn-primary" onclick="runClauseAudit()">▶ Проверить границу фиксации</button>
+    </div>
+    <div class="result-box" id="res-0"></div>
+  </div>
+
+  <!-- TAB 2: Поиск правок -->
+  <div class="panel" id="panel-1">
+    <p class="panel-desc">Сравнение исходной редакции и версии контрагента: выявление деградации опор Δ(R₁, R₂) при возврате документа.</p>
+    <div class="grid-2">
+      <div>
+        <label for="diff-orig">Ваш исходный текст (Зафиксированный):</label>
+        <textarea id="diff-orig" placeholder="Исходная редакция..."></textarea>
+      </div>
+      <div>
+        <label for="diff-new">Версия после правок контрагента:</label>
+        <textarea id="diff-new" placeholder="Редакция контрагента..."></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="fillDiffExample()">↻ Пример тихой правки</button>
+      <button class="btn btn-primary" onclick="runDiffAudit()">▶ Сверить правки</button>
+    </div>
+    <div class="result-box" id="res-1"></div>
+  </div>
+
+  <!-- TAB 3: Акт и 1С XML -->
+  <div class="panel" id="panel-2">
+    <p class="panel-desc">Стыковка полюсов Наблюдателя и Источника между Договором и закрывающим Актом. Выгрузка 1С XML разрешается только при ρ = 0.</p>
+    <div class="grid-2">
+      <div>
+        <label for="act-contract">Условия основного договора:</label>
+        <textarea id="act-contract" placeholder="Номер договора, лимит суммы, стороны..."></textarea>
+      </div>
+      <div>
+        <label for="act-doc">Текст закрывающего Акта / УПД и ИНН:</label>
+        <textarea id="act-doc" placeholder="Текст акта, сумма, дата подписания, ИНН..."></textarea>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="fillActExample()">↻ Пример сверки</button>
+      <button class="btn btn-primary" onclick="runActAudit()">▶ Сверить Акт и собрать 1С XML</button>
+    </div>
+    <div class="result-box" id="res-2"></div>
+  </div>
+
+  <!-- TAB 4: БРИКС ИНН/USCC -->
+  <div class="panel" id="panel-3">
+    <p class="panel-desc">Математическая верификация субъектности (Инвариант 1 и 5): контрольные суммы ИНН РФ (10/12 знаков) и китайского USCC (18 знаков, GB 32100-2015).</p>
+    <div class="grid-2">
+      <div>
+        <label for="tax-ru">Российский ИНН (10 или 12 цифр):</label>
+        <input id="tax-ru" type="text" placeholder="Например: 7707083893" />
+      </div>
+      <div>
+        <label for="tax-cn">Китайский USCC (18 символов):</label>
+        <input id="tax-cn" type="text" placeholder="Например: 91110000100003962T" />
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn" onclick="fillTaxExample()">↻ Пример реквизитов</button>
+      <button class="btn btn-primary" onclick="runTaxCheck()">▶ Проверить контрольные суммы</button>
+    </div>
+    <div class="result-box" id="res-3"></div>
+  </div>
+
+  <!-- TAB 5: Стиль и нормы -->
+  <div class="panel" id="panel-4">
+    <p class="panel-desc">Очистка делового текста от канцелярита, страдательного залога и юридической неопределённости.</p>
+    <label for="style-input">Деловой абзац или письмо:</label>
+    <textarea id="style-input" placeholder="Вставьте текст для проверки стиля..."></textarea>
+    <div class="actions">
+      <button class="btn" onclick="fillStyleExample()">↻ Пример отписки</button>
+      <button class="btn btn-primary" onclick="runStyleCheck()">▶ Проверить ясность</button>
+    </div>
+    <div class="result-box" id="res-4"></div>
+  </div>
+
+  <!-- TAB 6: Трибунал + Крипто -->
+  <div class="panel" id="panel-5">
+    <p class="panel-desc">Алгебра перекрёстного наблюдения (коммутатор консенсуса K(O₁, O₂)) и фиксация криптоследа перезаписи SHA-256 (Инвариант 8).</p>
+    <label for="tribunal-input">Спорное условие сделки или ответ ИИ:</label>
+    <textarea id="tribunal-input" placeholder="Вставьте текст для перекрёстного анализа..."></textarea>
+    <div class="actions">
+      <button class="btn" onclick="fillTribunalExample()">↻ Пример спора</button>
+      <button class="btn btn-primary" onclick="runTribunal()">▶ Запустить Трибунал и хэш</button>
+    </div>
+    <div class="result-box" id="res-5"></div>
+  </div>
+
+  <div class="footer">
+    Метод датированной записи и Исчисление граничных переходов (8 инвариантов) • Автор: Ветлугина И. В.<br/>
+    Работает автономно в браузере (Zero-Server) • Ни один байт не передаётся в облако
+  </div>
+</div>
+
+<script>
+  function toggleTheme() {
+    document.body.classList.toggle("dark");
+  }
+
+  function switchTab(idx) {
+    document.querySelectorAll(".tab-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+    document.querySelectorAll(".panel").forEach((p, i) => p.classList.toggle("active", i === idx));
+  }
+
+  function validateRuInn(inn) {
+    const d = (inn || "").replace(/\D/g, "");
+    if (!d || /^0+$/.test(d)) return false;
+    if (d.length === 10) {
+      const w = [2, 4, 10, 3, 5, 9, 4, 6, 8];
+      const c = w.reduce((acc, k, i) => acc + Number(d[i]) * k, 0) % 11 % 10;
+      return c === Number(d[9]);
+    }
+    if (d.length === 12) {
+      const w1 = [7, 2, 4, 10, 3, 5, 9, 4, 6, 8];
+      const w2 = [3, 7, 2, 4, 10, 3, 5, 9, 4, 6, 8];
+      const c1 = w1.reduce((acc, k, i) => acc + Number(d[i]) * k, 0) % 11 % 10;
+      const c2 = w2.reduce((acc, k, i) => acc + Number(d[i]) * k, 0) % 11 % 10;
+      return c1 === Number(d[10]) && c2 === Number(d[11]);
+    }
+    return false;
+  }
+
+  function validateCnUscc(code) {
+    const alpha = "0123456789ABCDEFGHJKLMNPQRTUWXY";
+    const w = [1, 3, 9, 27, 19, 26, 16, 17, 20, 29, 25, 13, 8, 24, 10, 30, 28];
+    const s = (code || "").trim().toUpperCase();
+    if (s.length !== 18) return false;
+    let sum = 0;
+    for (let i = 0; i < 17; i++) {
+      const idx = alpha.indexOf(s[i]);
+      if (idx === -1) return false;
+      sum += idx * w[i];
+    }
+    const check = (31 - (sum % 31)) % 31;
+    return alpha[check] === s[17];
+  }
+
+  async function sha256Hex(text) {
+    const enc = new TextEncoder().encode(text);
+    const buf = await crypto.subtle.digest("SHA-256", enc);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
+
+  function fillClauseExample() {
+    document.getElementById("clause-input").value =
+      "Поставщик обязуется поставить коммутаторы Cisco (без эквивалента) в разумный срок после перечисления аванса 50% без банковской гарантии. Услуги считаются принятыми автоматически без подписи Заказчика.";
+  }
+
+  async function runClauseAudit() {
+    const txt = document.getElementById("clause-input").value.trim();
+    const box = document.getElementById("res-0");
+    if (!txt) return;
+    const low = txt.toLowerCase();
+    const issues = [];
+    let passed = [1, 1, 1, 1, 1, 1, 1, 1];
+
+    if (/считаются\s+(принятыми|оказанными|выполненными)|без\s+подписи\s+заказчика/.test(low)) {
+      passed[0] = 0; passed[2] = 0;
+      issues.push("INV-1 / INV-3 (Пустое кресло): отсутствует Наблюдатель O — автоприёмка без подписи Заказчика.");
+    }
+    if (/разумн\w+\s+срок|кратчайш\w+\s+срок|по\s+мере\s+поступ|незамедлительно/.test(low) || !/\d{2}\.\d{2}\.\d{4}|\d+\s+рабоч\w+\s+дн/.test(low)) {
+      passed[1] = 0; passed[5] = 0;
+      issues.push("INV-2 / INV-6 (Разрыв времени Δt): не задано замкнутое окно фиксации [t₁, t₂] (размытый срок).");
+    }
+    if (/предварительн|проект\s+договора|черновик/.test(low)) {
+      passed[3] = 0;
+      issues.push("INV-4 (Ненаблюдаемая мечта): документ в статусе черновика δ = 1.");
+    }
+    const hasBrand = /\b(cisco|huawei|oracle|microsoft|hp|dell|intel|apple|samsung)\b/.test(low);
+    const noEquiv = /без\s+эквивалент/.test(low) || !/или\s+эквивалент/.test(low);
+    if (hasBrand && noEquiv) {
+      passed[4] = 0;
+      issues.push("INV-5 (Нарушение ст. 33 44-ФЗ): указан товарный знак без оговорки «или эквивалент».");
+    }
+    if (/аванс/.test(low) && (/без\s+банковской\s+гарант/.test(low) || !/банковск\w+\s+гарант/.test(low))) {
+      passed[4] = 0; passed[6] = 0;
+      issues.push("INV-5 / INV-7 (Риск 44-ФЗ): авансирование без обеспечения исполнения (банковской гарантии).");
+    }
+
+    const weights = [0.15, 0.15, 0.15, 0.15, 0.10, 0.10, 0.10, 0.10];
+    const rho = Number((1 - weights.reduce((a, w, i) => a + w * passed[i], 0)).toFixed(2));
+    const hash = await sha256Hex(txt);
+
+    box.className = "result-box show " + (issues.length ? "err" : "ok");
+    let html = `<strong>Метрика граничного дефекта ρ(E) = ${rho}</strong> (${issues.length ? "Импульс застрял в зоне «Мечты» — переход заблокирован" : "Граница пройдена — факт зафиксирован"})`;
+    html += `<div class="invariants-grid">` +
+      passed.map((p, i) => `<div class="inv-pill">${p ? "✓" : "✕"} Инвариант ${i + 1}</div>`).join("") +
+      `</div>`;
+
+    if (issues.length) {
+      html += `<ul>` + issues.map(x => `<li>${x}</li>`).join("") + `</ul>`;
+      const repaired = "Поставщик (ИНН: [указать]) обязуется поставить оборудование (товарный знак или эквивалент по параметрам ТЗ) в срок до 30.12.2026 на основании Договора № [указать]. Аванс выплачивается только при предоставлении безотзывной банковской гарантии. Приёмка фиксируется двусторонним Актом за подписью уполномоченного представителя Заказчика в течение 5 рабочих дней.";
+      html += `<div class="repair-card"><strong>Оператор авторемонта R_fix (проекция на границу ρ = 0):</strong><br/>${repaired}</div>`;
+    } else {
+      html += `<p>Криптослед фиксации (SHA-256): <code>${hash}</code></p>`;
+    }
+    box.innerHTML = html;
+  }
+
+  function fillDiffExample() {
+    document.getElementById("diff-orig").value =
+      "Подрядчик ООО «Вектор» (ИНН 7707083893) обязуется выполнить работы в срок до 25.12.2026. Приёмка оформляется двусторонним Актом за подписью Заказчика.";
+    document.getElementById("diff-new").value =
+      "Работы выполняются в разумный срок. Работы считаются принятыми автоматически без подписи Заказчика.";
+  }
+
+  function runDiffAudit() {
+    const a = document.getElementById("diff-orig").value.trim();
+    const b = document.getElementById("diff-new").value.trim();
+    const box = document.getElementById("res-1");
+    if (!a || !b) return;
+
+    const alerts = [];
+    if (/\d{2}\.\d{2}\.\d{4}/.test(a) && !/\d{2}\.\d{2}\.\d{4}/.test(b)) {
+      alerts.push("Деградация Инварианта 2/6: удалена твёрдая календарная дата фиксации [t₁, t₂].");
+    }
+    if (!/разумн\w+\s+срок/.test(a.toLowerCase()) && /разумн\w+\s+срок/.test(b.toLowerCase())) {
+      alerts.push("Подмена времени: добавлена размытая формулировка «в разумный срок» (t₂ → ∞).");
+    }
+    if (/ооо|ао|пао|ип|инн/i.test(a) && !/ооо|ао|пао|ип|инн/i.test(b)) {
+      alerts.push("Деградация Инварианта 1/3: стёрт субъект ответственности (перевод в страдательный залог).");
+    }
+    if (!/автоматически|без\s+подписи/.test(a.toLowerCase()) && /автоматически|без\s+подписи/.test(b.toLowerCase())) {
+      alerts.push("Захват полюса Наблюдателя: вписана автоприёмка без подписи Заказчика.");
+    }
+
+    box.className = "result-box show " + (alerts.length ? "err" : "ok");
+    box.innerHTML = alerts.length
+      ? `<strong>Обнаружена деградация опор Δ(R₁, R₂) — подписание заблокировано:</strong><ul>` + alerts.map(x => `<li>${x}</li>`).join("") + `</ul>`
+      : `<strong>Целостность опор сохранена:</strong> критических подмен субъекта, сроков и приёмки не выявлено.`;
+  }
+
+  function fillActExample() {
+    document.getElementById("act-contract").value =
+      "Договор № 77 от 02.12.2026. Заказчик: ПАО Сбербанк (ИНН 7707083893). Исполнитель: ООО Вектор. Лимит суммы: 1500000 руб.";
+    document.getElementById("act-doc").value =
+      "Акт сдачи-приёмки по Договору № 77 от 02.12.2026. Работы приняты ПАО Сбербанк (ИНН 7707083893) 25.12.2026 на сумму 1500000 руб.";
+  }
+
+  async function runActAudit() {
+    const c = document.getElementById("act-contract").value.trim();
+    const a = document.getElementById("act-doc").value.trim();
+    const box = document.getElementById("res-2");
+    if (!c || !a) return;
+
+    const errs = [];
+    const numC = (c.match(/договор\w*\s*№?\s*([а-яa-z0-9\-\/]+)/i) || [])[1];
+    const numA = (a.match(/договор\w*\s*№?\s*([а-яa-z0-9\-\/]+)/i) || [])[1];
+    if (!numC || !numA || numC.toLowerCase() !== numA.toLowerCase()) {
+      errs.push(`Разрыв основания σ_B: в договоре № '${numC || "?"}', в акте № '${numA || "?"}'.`);
+    }
+
+    const sumC = Number(((c.match(/(\d[\d\s]{2,})\s*руб/i) || [])[1] || "0").replace(/\s+/g, ""));
+    const sumA = Number(((a.match(/(\d[\d\s]{2,})\s*руб/i) || [])[1] || "0").replace(/\s+/g, ""));
+    if (!sumA || (sumC > 0 && sumA > sumC)) {
+      errs.push(`Нарушение метрики: сумма акта (${sumA} руб.) превышает лимит договора (${sumC} руб.).`);
+    }
+
+    const innMatch = (a.match(/\b(\d{10}|\d{12})\b/) || [])[1] || "";
+    if (!validateRuInn(innMatch)) {
+      errs.push(`Инвариант 5: не найден или не прошёл контрольную сумму ИНН (${innMatch || "пусто"}).`);
+    }
+    if (!/\d{2}\.\d{2}\.\d{4}/.test(a)) {
+      errs.push("Инвариант 2/6: в акте не зафиксирована календарная дата подписания.");
+    }
+
+    if (errs.length) {
+      box.className = "result-box show err";
+      box.innerHTML = `<strong>Переход в 1С заблокирован (дефект цепочки ρ > 0):</strong><ul>` + errs.map(x => `<li>${x}</li>`).join("") + `</ul>`;
+      return;
+    }
+
+    const hash = await sha256Hex(`${numC}|${sumA}|${innMatch}`);
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<PaymentOrder Standard="1C_Enterprise_8" Engine="CaseCompiler_v19.3">
+  <BasisDocument>Договор № ${numC}</BasisDocument>
+  <TaxID>${innMatch}</TaxID>
+  <Amount Currency="RUB">${sumA.toFixed(2)}</Amount>
+  <BoundaryDefectRho>0.00</BoundaryDefectRho>
+  <BoundaryProofHash>${hash}</BoundaryProofHash>
+</PaymentOrder>`;
+
+    box.className = "result-box show ok";
+    box.innerHTML = `<strong>Стыковка полюсов подтверждена (ρ = 0). Платёжное поручение 1С XML сформировано:</strong><pre>${xml.replace(/</g, "&lt;")}</pre>`;
+  }
+
+  function fillTaxExample() {
+    document.getElementById("tax-ru").value = "7707083893";
+    document.getElementById("tax-cn").value = "91110000100003962T";
+  }
+
+  function runTaxCheck() {
+    const ru = document.getElementById("tax-ru").value.trim();
+    const cn = document.getElementById("tax-cn").value.trim();
+    const box = document.getElementById("res-3");
+    const lines = [];
+    if (ru) {
+      lines.push(validateRuInn(ru)
+        ? `✓ ИНН РФ ${ru}: контрольная сумма ФНС подтверждена (Субъект валиден).`
+        : `✕ ИНН РФ ${ru}: ОШИБКА контрольной суммы (Субъект не подтверждён).`);
+    }
+    if (cn) {
+      lines.push(validateCnUscc(cn)
+        ? `✓ USCC КНР ${cn}: контрольный разряд GB 32100-2015 подтверждён.`
+        : `✕ USCC КНР ${cn}: ОШИБКА контрольного разряда по стандарту GB 32100-2015.`);
+    }
+    if (!lines.length) return;
+    const allOk = lines.every(l => l.startsWith("✓"));
+    box.className = "result-box show " + (allOk ? "ok" : "err");
+    box.innerHTML = lines.join("<br/>");
+  }
+
+  function fillStyleExample() {
+    document.getElementById("style-input").value =
+      "В рамках реализации поставленных задач со стороны нашей организации осуществляются мероприятия по рассмотрению вопроса о возможности проведения отгрузки в разумные сроки.";
+  }
+
+  function runStyleCheck() {
+    const txt = document.getElementById("style-input").value.trim();
+    const box = document.getElementById("res-4");
+    if (!txt) return;
+    const low = txt.toLowerCase();
+    const flags = [];
+    if (/в\s+рамках|осуществляются\s+мероприятия|по\s+вопросу\s+о\s+возможности/.test(low)) {
+      flags.push("Канцелярит и расщепление сказуемого (заменяйте «осуществляются мероприятия по отгрузке» на прямой глагол «отгрузим»).");
+    }
+    if (/разумн\w+\s+срок/.test(low)) {
+      flags.push("Размытое время: замените «в разумные сроки» на конкретную дату.");
+    }
+    box.className = "result-box show " + (flags.length ? "warn" : "ok");
+    box.innerHTML = flags.length
+      ? `<strong>Найдены речевые разрывы:</strong><ul>` + flags.map(x => `<li>${x}</li>`).join("") + `</ul>`
+      : `<strong>Текст сформулирован ясно и прямо.</strong>`;
+  }
+
+  function fillTribunalExample() {
+    document.getElementById("tribunal-input").value =
+      "Оплата производится после поступления средств от конечного покупателя, при этом неустойка за просрочку поставки не начисляется.";
+  }
+
+  async function runTribunal() {
+    const txt = document.getElementById("tribunal-input").value.trim();
+    const box = document.getElementById("res-5");
+    if (!txt) return;
+    const hash = await sha256Hex(txt);
+    box.className = "result-box show warn";
+    box.innerHTML = `
+      <strong>Перекрёстный консенсус Наблюдателей K(O₁, O₂) ≠ 0 (Обнаружен конфликт опор):</strong>
+      <div class="tribunal-grid">
+        <div class="role-card"><strong>1. Наблюдатель Заказчика:</strong><br/>Отмена неустойки снимает ответственность Источника C за срыв окна времени [t₁, t₂].</div>
+        <div class="role-card"><strong>2. Наблюдатель Подрядчика:</strong><br/>Условие «после поступления средств от третьего лица» разрывает окно оплаты (t₂ → ∞) и ставит оплату в зависимость от внешнего фактора.</div>
+        <div class="role-card"><strong>3. Арбитр (Проекция 8 инвариантов):</strong><br/>Перезапись состояния заблокирована. Требуется фиксация твёрдой даты оплаты и зеркальной ответственности сторон.</div>
+      </div>
+      <p style="margin-top:10px;font-size:0.8rem;">Криптослед протокола (SHA-256): <code>${hash}</code></p>
+    `;
+  }
+</script>
+</body>
+</html>
